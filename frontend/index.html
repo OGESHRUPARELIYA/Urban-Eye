@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Synapsys — AI-Powered Traffic Flow Intelligence" />
+    <title>URBAN EYE — Traffic Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      /* Read the saved theme synchronously (before first paint) so the
+         loader below never flashes the wrong palette for Feldera-Light
+         users — same key/logic as src/theme.js. */
+      document.documentElement.dataset.theme =
+        localStorage.getItem('urbaneye_theme') || 'dark';
+    </script>
+    <style>
+      /* Premium redesign of the pre-hydration loading screen. Mirrors the
+         real app's brand mark (gradient node-glyph square + "URBAN"/"EYE"
+         split title), typography (Orbitron / Space Mono) and both themes,
+         driven off html[data-theme] so it's correct on first paint, before
+         React or theme.js has run. Everything here is transform/opacity
+         driven CSS — no per-frame JS — so this markup paints the instant
+         the HTML streams in, well ahead of the JS bundle, and stays cheap
+         on low-power devices. The wordmark letters are staggered in via a
+         small inline script right after the markup below (safe pre-
+         hydration — it only touches this static loader, not React). */
+      html, body { background: #05050c; margin: 0; }
+      html[data-theme='feldera'], html[data-theme='feldera'] body { background: #EDEAE1; }
+
+      #initial-loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #05050c;
+        overflow: hidden;
+        z-index: 9999;
+      }
+      html[data-theme='feldera'] #initial-loader { background: #EDEAE1; }
+
+      .il-content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* Brand mark — square glyph, same as the navbar, with a soft
+         breathing halo behind it. No rotating ring/arc — kept quiet. */
+      .il-mark {
+        position: relative;
+        width: 76px; height: 76px;
+        margin-bottom: 36px;
+        opacity: 0;
+        animation: il-rise 0.8s cubic-bezier(0.16,1,0.3,1) 0.05s forwards;
+      }
+      .il-mark-glow {
+        position: absolute;
+        inset: -22px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0,140,255,0.28), transparent 70%);
+        animation: il-breathe 3.2s ease-in-out infinite;
+      }
+      .il-glyph {
+        position: absolute;
+        inset: 0;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0050ff, #8000ff);
+        box-shadow: 0 0 30px rgba(0,80,255,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+      }
+      .il-glyph svg { animation: il-glyph-pulse 2.4s ease-in-out infinite; transform-origin: center; }
+
+      .il-title {
+        font-family: 'Orbitron', monospace;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.05em;
+        display: flex;
+        overflow: hidden;
+      }
+      .il-title span.il-char {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(60%);
+        animation: il-char-in 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+      }
+      .il-title .il-white { color: #ffffff; }
+      html[data-theme='feldera'] .il-title .il-white { color: #262A35; }
+      .il-title .il-gradient {
+        background: linear-gradient(135deg, #00f5ff, #8000ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      html[data-theme='feldera'] .il-title .il-gradient {
+        background: linear-gradient(135deg, #1d40ba, #572eba);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .il-tagline {
+        margin-top: 10px;
+        font-family: 'Space Mono', monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.36em;
+        text-transform: uppercase;
+        color: rgba(200,215,255,0.5);
+        opacity: 0;
+        animation: il-rise 0.7s cubic-bezier(0.16,1,0.3,1) 0.55s forwards;
+      }
+      html[data-theme='feldera'] .il-tagline { color: #7C7869; }
+
+      /* Thin baseline — no static hairline behind it, just the comet
+         gliding back and forth along an invisible track. */
+      .il-baseline {
+        position: relative;
+        width: 260px;
+        height: 1px;
+        margin-top: 44px;
+        border-radius: 999px;
+        opacity: 0;
+        animation: il-rise 0.7s cubic-bezier(0.16,1,0.3,1) 0.75s forwards;
+      }
+
+      /* The comet is a small window (20% of the track's width) sliding
+         over a gradient that's sized to the FULL track (500% of the
+         comet's own width = 5 × 20%). Its background-position is animated
+         in exact sync with its left position, so it always shows the
+         slice of the blue→purple gradient — the same two hues as the logo
+         mark — that corresponds to where it physically is: blue on the
+         left, the blended mid-tone in the center, purple on the right. */
+      .il-baseline::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -20%;
+        width: 20%;
+        height: 5px;
+        border-radius: 999px;
+        background-image: linear-gradient(90deg, #0050ff 0%, #4020ff 50%, #8000ff 100%);
+        background-size: 500% 100%;
+        background-repeat: no-repeat;
+        filter: blur(0.3px);
+        animation:
+          il-comet-move 1.15s linear infinite alternate,
+          il-comet-color 1.15s linear infinite alternate;
+      }
+
+      .il-status {
+        margin-top: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Space Mono', monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        color: rgba(200,215,255,0.5);
+        opacity: 0;
+        animation: il-rise 0.7s cubic-bezier(0.16,1,0.3,1) 0.9s forwards;
+      }
+      html[data-theme='feldera'] .il-status { color: #7C7869; }
+      .il-status-dot {
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: #00f5ff;
+        box-shadow: 0 0 8px #00f5ff;
+        animation: il-dot-pulse 1.6s ease-in-out infinite;
+      }
+      html[data-theme='feldera'] .il-status-dot { background: #1d40ba; box-shadow: 0 0 8px rgba(29,64,186,0.6); }
+
+      @keyframes il-rise {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes il-char-in {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes il-aura-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+      @keyframes il-breathe {
+        0%, 100% { opacity: 0.6; transform: scale(0.94); }
+        50%      { opacity: 1;   transform: scale(1.04); }
+      }
+      @keyframes il-glyph-pulse {
+        0%, 100% { transform: scale(1); }
+        50%      { transform: scale(1.08); }
+      }
+      /* Split into two independent animations sharing the same duration:
+         linear position + linear color-position sync, so the visible
+         gradient slice always matches the comet's physical location on
+         the track. */
+      @keyframes il-comet-move {
+        0%   { left: -6%; }
+        100% { left: 92%; }
+      }
+      @keyframes il-comet-color {
+        0%   { background-position: 0% 0%; }
+        100% { background-position: 100% 0%; }
+      }
+      @keyframes il-dot-pulse {
+        0%, 100% { opacity: 0.4; }
+        50%      { opacity: 1; }
+      }
+
+      @media (max-width: 480px) {
+        .il-mark { width: 62px; height: 62px; margin-bottom: 28px; }
+        .il-title { font-size: 22px; }
+        .il-baseline { width: 200px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .il-mark-glow, .il-glyph svg, .il-baseline::after,
+        .il-status-dot, .il-title span.il-char,
+        .il-mark, .il-tagline, .il-baseline, .il-status {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <!--
+        Static loading screen — pure HTML/CSS so it paints instantly,
+        before the JS bundle has even downloaded/parsed (that's the "white
+        screen" window this replaces). React's createRoot(...).render()
+        overwrites everything inside #root on first render, so this markup
+        is automatically swapped out for the real app the moment it's
+        ready — no extra cleanup script needed.
+      -->
+      <div id="initial-loader">
+        <div class="il-content">
+          <div class="il-mark">
+            <div class="il-mark-glow"></div>
+            <div class="il-glyph">
+              <svg width="32" height="32" viewBox="0 0 18 18" fill="none">
+                <circle cx="9" cy="9" r="2.5" fill="white"/>
+                <line x1="9" y1="0" x2="9" y2="6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="9" y1="12" x2="9" y2="18" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="0" y1="9" x2="6" y2="9" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="12" y1="9" x2="18" y2="9" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="il-title" id="il-title"></div>
+          <div class="il-tagline">Traffic Intelligence Platform</div>
+          <div class="il-baseline"></div>
+          <div class="il-status"><span class="il-status-dot"></span>SYSTEM INITIALIZING</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Staggers the "URBAN EYE" wordmark letters in on load. Only touches
+      // the static pre-hydration loader above — harmless once React takes
+      // over and replaces #root's contents.
+      (function () {
+        var el = document.getElementById('il-title');
+        if (!el) return;
+        var word1 = 'URBAN', word2 = 'EYE', delay = 0;
+        function addChar(ch, cls) {
+          var s = document.createElement('span');
+          s.className = 'il-char ' + cls;
+          s.style.animationDelay = delay + 's';
+          s.innerHTML = ch === ' ' ? '&nbsp;' : ch;
+          el.appendChild(s);
+          delay += 0.045;
+        }
+        word1.split('').forEach(function (ch) { addChar(ch, 'il-white'); });
+        addChar(' ', 'il-white');
+        word2.split('').forEach(function (ch) { addChar(ch, 'il-gradient'); });
+      })();
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

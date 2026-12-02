@@ -1,0 +1,703 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Signal light pulse — CSS keyframes align to the page's shared timeline,
+   so every bulb of the same color blinks in sync regardless of when its
+   component last re-rendered (unlike a JS-driven loop restarted per render). ── */
+@keyframes urbaneye-pulse-red {
+  0%, 100% { box-shadow: 0 0 6px #ff3344, 0 0 14px #ff3344; }
+  50%      { box-shadow: 0 0 3px #ff3344; }
+}
+@keyframes urbaneye-pulse-yellow {
+  0%, 100% { box-shadow: 0 0 6px #ffcc00, 0 0 14px #ffcc00; }
+  50%      { box-shadow: 0 0 3px #ffcc00; }
+}
+@keyframes urbaneye-pulse-green {
+  0%, 100% { box-shadow: 0 0 6px #00ff88, 0 0 14px #00ff88; }
+  50%      { box-shadow: 0 0 3px #00ff88; }
+}
+.signal-pulse-red             { animation: urbaneye-pulse-red 1.2s infinite; }
+.signal-pulse-yellow          { animation: urbaneye-pulse-yellow 0.8s infinite; }
+.signal-pulse-green           { animation: urbaneye-pulse-green 1.0s infinite; }
+
+/* ── Landing page tag marquee — two rows of pills below the stats bar,
+   one drifting left, one drifting right. Each row's track is the pill
+   list duplicated twice; animating exactly -50% is what makes the loop
+   seamless (the second copy lines up perfectly as the first scrolls off). ── */
+@keyframes urbaneye-marquee-left {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes urbaneye-marquee-right {
+  0%   { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.marquee-track-left           { animation: urbaneye-marquee-left 32s linear infinite; }
+.marquee-track-right          { animation: urbaneye-marquee-right 32s linear infinite; }
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--page-bg, #04040f);
+    color: #e0e0ff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 0px;
+    height: 0px;
+    display: none;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: transparent;
+  }
+
+  html, body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  /* Selection highlight */
+  ::selection {
+    background: rgba(0, 100, 255, 0.3);
+    color: #ffffff;
+  }
+}
+
+@layer utilities {
+  .text-neon-blue {
+    color: #00f5ff;
+    text-shadow: 0 0 8px rgba(0, 245, 255, 0.5);
+  }
+  .glass {
+    background: rgba(8, 8, 24, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+/* ═══════════════════════════════════════════════════════════════════════
+   THEME VARIABLES
+   Default (:root) = Neon Dark — values identical to the original design.
+   body[data-theme='feldera'] = soft professional light theme.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --page-bg: #04040f;
+  --card-bg: rgba(8, 8, 24, 0.8);
+  --overlay-bg: rgba(4, 4, 20, 0.8);
+  --panel-bg: #0a0a20;
+  --chip-bg: rgba(255, 255, 255, 0.03);
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.1);
+  --card-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+  --toggle-bg: rgba(8, 8, 24, 0.9);
+  --toggle-border: rgba(0, 245, 255, 0.3);
+  --toggle-fg: #00f5ff;
+
+  /* text accents — dark defaults are the original hexes */
+  --t-00f5ff:#00f5ff; --t-00ff88:#00ff88; --t-00ffcc:#00ffcc; --t-ffcc00:#ffcc00;
+  --t-c040ff:#c040ff; --t-ff4444:#ff4444; --t-ff3344:#ff3344; --t-ff6666:#ff6666;
+  --t-ff8888:#ff8888; --t-ff8040:#ff8040; --t-4488ff:#4488ff; --t-88ffcc:#88ffcc;
+  --t-88ff44:#88ff44; --t-aaffdd:#aaffdd; --t-ffaa00:#ffaa00; --t-ff4400:#ff4400;
+  --t-ff6600:#ff6600; --t-ff4466:#ff4466; --t-ff5566:#ff5566; --t-2040ff:#2040ff;
+  --t-8040ff:#8040ff; --t-8060ff:#8060ff; --t-00a0cc:#00a0cc; --t-00ccaa:#00ccaa;
+  --t-3f7e44:#3F7E44; --t-4c9f38:#4C9F38; --t-f36d25:#F36D25; --t-f99d26:#F99D26;
+  --t-04231c:#04231c; --t-fff:#fff;
+  --t-334:#334; --t-445:#445; --t-556:#556; --t-667:#667; --t-778:#778; --t-99a:#99a;
+  --t-445566:#445566; --t-556677:#556677; --t-9ca3af:#9ca3af;
+  --t-1a0008:#1a0008; --t-1a1100:#1a1100; --t-004422:#004422; --t-440011:#440011;
+  --t-aa0022:#aa0022;
+  --t-00ccff:#00ccff; --t-ff8800:#ff8800; --t-ff9800:#ff9800; --t-38bdf8:#38bdf8;
+
+  --road-divider: rgba(255, 255, 255, 0.35);
+  --road-inset-shadow: rgba(0, 0, 0, 0.5);
+
+  /* Landing page "frosted glass" panels (hero pill, stat cards, role/feature
+     cards, the Live-vs-Sim split panel). Dark values below reproduce the
+     original look exactly — a near-invisible white haze that only reads as
+     glass because it sits on a near-black page. */
+  --landing-glass-bg: rgba(255, 255, 255, 0.025);
+  --landing-glass-border: rgba(255, 255, 255, 0.10);
+  --landing-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* Neutral grey icon-badge accent (e.g. the upload-modal clapperboard
+     logos) — dark grey chip on the dark theme, remapped to light grey
+     on Feldera below, instead of tying icon backgrounds to a brand color. */
+  --icon-chip-bg: rgba(255, 255, 255, 0.08);
+  --icon-chip-fg: #9ca3af;
+
+  /* Home page's Live/Simulation mode cards — same frosted-glass family as
+     --landing-glass-bg but noticeably less see-through and a shade darker,
+     since these two cards are the main focal content on the page rather
+     than a background texture, and needed to read as solid panels rather
+     than a faint haze. */
+  --home-mode-card-bg: rgba(16, 16, 28, 0.88);
+
+  /* How It Works timeline — the one expanded/active panel fades from
+     --howitworks-active-from into --howitworks-active-to, and its heading
+     uses --howitworks-title. Dark theme keeps the original near-black
+     backdrop + white heading. */
+  --howitworks-active-from: var(--panel-bg);
+  --howitworks-active-to: #000;
+  --howitworks-title: #fff;
+
+  /* Group-members card: color the photo-to-panel blend fades into.
+     Dark theme just reuses the panel color; light theme overrides
+     this below with its own tone. */
+  --member-blend-bg: var(--panel-bg);
+
+  /* Project Details Modal — GradText resting color (the color shown before
+     hover reveals the pink/purple/cyan gradient sweep). Dark theme keeps
+     the original near-white ink; light theme below swaps it to dark ink
+     so the text doesn't disappear against the light glass panel. */
+  --pdm-grad-rest: #ffffff;
+  --pdm-grad-rest-dim: #d1d5db;
+}
+
+/* ── FELDERA LIGHT — soft, clean, professional ──────────────────────────── */
+body[data-theme='feldera'] {
+  --page-bg: #EDEAE1;
+  --card-bg: rgba(255, 252, 245, 0.88);
+  --overlay-bg: rgba(255, 252, 245, 0.92);
+  --panel-bg: #FBFAF5;
+  --member-blend-bg: #F5F2E9;
+  --chip-bg: rgba(30, 34, 48, 0.045);
+  --line: rgba(30, 34, 48, 0.12);
+  --line-strong: rgba(30, 34, 48, 0.18);
+  --card-shadow: 0 6px 24px rgba(30, 34, 48, 0.06), 0 1px 3px rgba(30, 34, 48, 0.04);
+  --toggle-bg: #FFFFFF;
+  --toggle-border: rgba(30, 34, 48, 0.12);
+  --toggle-fg: #2450E8;
+
+  /* accents remapped for light backgrounds (indigo-led professional palette),
+     darkened ~20% further from the original mapping so card text/icons read
+     comfortably against the cream background instead of feeling too bright */
+  --t-00f5ff:#1d40ba; --t-00ff88:#0c6e3b; --t-00ffcc:#0b7280; --t-ffcc00:#865d00;
+  --t-c040ff:#572eba; --t-ff4444:#ad2a19; --t-ff3344:#ad2a19; --t-ff6666:#ad3a26;
+  --t-ff8888:#a15543; --t-ff8040:#a1500e; --t-4488ff:#1d40ba; --t-88ffcc:#0c6e3b;
+  --t-88ff44:#3e6e0c; --t-aaffdd:#0c6e3b; --t-ffaa00:#865d00; --t-ff4400:#ad2a19;
+  --t-ff6600:#a1430e; --t-2040ff:#1d40ba; --t-8040ff:#572eba; --t-8060ff:#572eba;
+  --t-00a0cc:#0b6680; --t-00ccaa:#0b7280; --t-04231c:#ffffff;
+  --t-00ccff:#0b6680; --t-ff8800:#a1500e; --t-ff9800:#a1500e; --t-38bdf8:#0b6680;
+  --t-ff4466:#ad2a19; --t-ff5566:#ad2a19; --t-00ff66:#0c6e3b; --t-00c8ff:#0b6680;
+
+  --road-divider: rgba(30, 34, 48, 0.35);
+  --road-inset-shadow: rgba(30, 34, 48, 0.08);
+
+  /* Landing page "frosted glass" panels — light-mode equivalent of the dark
+     theme's white-on-black haze above. A near-transparent white can't read
+     as glass on a cream page (no contrast to the eye), so opacity is raised
+     to a proper frosted-pane level, the border switches to soft ink instead
+     of soft white, and the shadow keeps the same anatomy as dark mode
+     (bright top edge, faint inner base shadow, soft outer drop shadow) but
+     recolored for a light surface instead of inverted/reused as-is. */
+  --landing-glass-bg: rgba(255, 255, 255, 0.38);
+  --landing-glass-border: rgba(30, 34, 48, 0.08);
+  --landing-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(30, 34, 48, 0.04),
+    0 8px 24px rgba(30, 34, 48, 0.07),
+    0 1px 3px rgba(30, 34, 48, 0.03);
+
+  /* Light-grey icon-badge accent — light-theme counterpart of --icon-chip-bg
+     above. */
+  --icon-chip-bg: rgba(30, 34, 48, 0.08);
+  --icon-chip-fg: #6b7280;
+
+  /* Home page's Live/Simulation mode cards — light-mode counterpart of
+     --home-mode-card-bg above. Matches --card-bg exactly (same value the
+     Analytics page's GlassCard uses) so these two cards read as the same
+     panel color as the rest of the light theme, light mode only — dark
+     theme keeps its own distinct --home-mode-card-bg above. */
+  --home-mode-card-bg: rgba(255, 252, 245, 0.88);
+  /* muted greys → warm readable greys on paper */
+  --t-334:#B9B3A0; --t-445:#A8A18B; --t-556:#948D75; --t-667:#7E7760; --t-778:#6A6450;
+  --t-99a:#8A8C96; --t-445566:#8F8A78; --t-556677:#7E7966; --t-9ca3af:#55544A;
+
+  /* How It Works timeline — active panel stays flat and uses the same
+     warm cream the collapsed glass panels read as (not pure white), so
+     the expanded card doesn't stand out as whiter/lighter than its
+     neighbors. Heading switches to the same dark ink the rest of the
+     light theme uses for headings. */
+  --howitworks-active-from: #F3F0E6;
+  --howitworks-active-to: #F3F0E6;
+  --howitworks-title: #262A35;
+
+  /* Project Details Modal — GradText resting color, light-mode ink.
+     Matches the .text-white / .text-gray-400 light remaps below so
+     GradText reads consistently with the rest of the modal's copy. */
+  --pdm-grad-rest: #262A35;
+  --pdm-grad-rest-dim: #55544A;
+
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(36, 80, 232, 0.05), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(30,34,48,0.022) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, rgba(30,34,48,0.022) 0 1px, transparent 1px 40px),
+    #EDEAE1 !important;
+  color: #2A2E38 !important;
+}
+
+/* text utility remap on light */
+body[data-theme='feldera'] .text-white { color: #262A35 !important; text-shadow: none !important; }
+body[data-theme='feldera'] .text-gray-300 { color: #43443D !important; }
+body[data-theme='feldera'] .text-gray-400 { color: #55544A !important; }
+
+body[data-theme='feldera'] .text-gray-500 { color: #666255 !important; }
+body[data-theme='feldera'] .text-gray-600 { color: #7C7869 !important; }
+body[data-theme='feldera'] .text-gray-700 { color: #948F7C !important; }
+/* Overview page: brighten dim in-card text to match the Signal Status heading — dark theme only */
+body:not([data-theme='feldera']) .ov-card-dim { color: #9ca3af !important; }
+
+body[data-theme='feldera'] .text-neon-blue   { color: #1d40ba !important; text-shadow: none !important; }
+body[data-theme='feldera'] .bg-white\/5 { background: rgba(30,34,48,0.08) !important; }
+body[data-theme='feldera'] .bg-black\/40 { background: rgba(30,34,48,0.85) !important; }
+body[data-theme='feldera'] .border-white\/10 { border-color: rgba(30,34,48,0.18) !important; }
+body[data-theme='feldera'] .hover\:border-white\/20:hover { border-color: rgba(30,34,48,0.3) !important; }
+
+/* Landing page "View Details" button — text-gray-100 (near-white) is
+   unreadable on the light glass panel; force dark ink on the light theme. */
+body[data-theme='feldera'] .view-details-btn { color: #2A2E38 !important; }
+
+/* Access Roles card (Landing page): the "not included" capability text next
+   to the ✗ mark — dark theme keeps a darker/duller grey (#6b7280 inline
+   default), light theme gets a light grey instead. */
+body[data-theme='feldera'] .cap-cross-text { color: #d1d5db !important; }
+
+/* commuter hours saved icon (SDG page) — force a solid black glyph on the light theme */
+
+/* "Two Modes, One Platform" panel (Landing page), light theme only:
+   - LIVE MODE / SIMULATION MODE headings share --t-00f5ff / --t-c040ff,
+     which both land close to the same muted indigo in the light palette
+     and read as nearly the same color — give them more separated hues here.
+   - The "VS" center badge is white text on the light theme's near-white
+     panel-bg, so it disappears; force a dark, legible color instead. */
+body[data-theme='feldera'] .mode-heading-live { color: #1d5fba !important; }
+body[data-theme='feldera'] .mode-heading-sim { color: #9a1fba !important; }
+body[data-theme='feldera'] .mode-vs-badge { color: #2A2E38 !important; }
+
+/* Home page — Real Time Monitoring / Simulation card title & tag: a soft
+   off-white (not stark white) on the dark theme, remapped to dark grey on
+   Feldera light, matching how other headings (.text-white) remap per theme. */
+.mode-card-title { color: #e4e4ec; }
+body[data-theme='feldera'] .mode-card-title { color: #2A2E38 !important; }
+body[data-theme='feldera'] .mode-card-badge {
+  background: rgba(30, 34, 48, 0.05) !important;
+  border-color: rgba(30, 34, 48, 0.18) !important;
+}
+
+/* avg wait time clock icon (Overview page) — force a solid black glyph on the light theme */
+
+/* Recharts tooltip text — default (dark) theme: keep label/value clearly visible against the dark tooltip background */
+.recharts-tooltip-label,
+.recharts-tooltip-item,
+.recharts-tooltip-item-name,
+.recharts-tooltip-item-separator,
+.recharts-tooltip-item-value {
+  color: #e8eaf0 !important;
+}
+
+/* Recharts tooltip text — light (feldera) theme: dark/grey text against the light tooltip background */
+body[data-theme='feldera'] .recharts-tooltip-label,
+body[data-theme='feldera'] .recharts-tooltip-item,
+body[data-theme='feldera'] .recharts-tooltip-item-name,
+body[data-theme='feldera'] .recharts-tooltip-item-separator,
+body[data-theme='feldera'] .recharts-tooltip-item-value {
+  color: #2A2E38 !important;
+}
+
+
+/* soften the neon blobs to visible-but-gentle tints */
+body[data-theme='feldera'] .blur-3xl { opacity: 0.46 !important; filter: blur(78px) saturate(1.25) !important; }
+
+/* scrollbar + selection */
+body[data-theme='feldera'] ::-webkit-scrollbar-track { background: #E4E0D3; }
+body[data-theme='feldera'] ::-webkit-scrollbar-thumb { background: #C8C3B2; }
+body[data-theme='feldera'] ::-webkit-scrollbar-thumb:hover { background: #2450E8; }
+body[data-theme='feldera'] ::selection { background: rgba(36,80,232,0.18); color: #2A2E38; }
+
+/* top bar nav links — no hover effects, no pill; active link just uses full-strength text */
+body[data-theme='feldera'] .nav-btn-active { color: #262A35 !important; }
+
+/* login modal — close (✕) button: dark/grey glyph on a visible chip, not white-on-white */
+body[data-theme='feldera'] .login-modal-close {
+  background: rgba(30, 34, 48, 0.08) !important;
+  border-color: rgba(30, 34, 48, 0.16) !important;
+  color: #55544A !important;
+}
+body[data-theme='feldera'] .login-modal-close:hover {
+  background: rgba(30, 34, 48, 0.14) !important;
+  color: #262A35 !important;
+}
+
+/* login modal — feature rectangles: give them a visible fill/border on the light card */
+body[data-theme='feldera'] .login-feature-chip {
+  background: rgba(30, 34, 48, 0.05) !important;
+  border-color: rgba(30, 34, 48, 0.12) !important;
+}
+
+/* login modal — username/password field chrome. Border uses the classic
+   double-background gradient-border technique instead of a separate inset
+   pseudo-element: one background layer clipped to padding-box for the fill,
+   one clipped to border-box for the border color/gradient. Both share the
+   wrapper's own `border-radius` (rounded-xl), so the browser computes the
+   inner/outer curve itself — no manual radius math, no corner seam. */
+.login-input-wrap {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.login-input-wrap:focus-within {
+  border-color: #8000ff;
+  box-shadow: 0 0 0 1px #0050ff, 0 0 8px rgba(128, 0, 255, 0.35);
+}
+
+/* login modal — username/password fields: same fill/border as the demo-accounts chip
+   on the light card too (the focus gradient below overrides the border layer only) */
+body[data-theme='feldera'] .login-input-wrap {
+  background: rgba(30, 34, 48, 0.05);
+  border-color: rgba(30, 34, 48, 0.12);
+}
+body[data-theme='feldera'] .login-input-wrap:focus-within {
+  background: rgba(30, 34, 48, 0.05);
+  border-color: #8000ff;
+  box-shadow: 0 0 0 1px #0050ff, 0 0 8px rgba(128, 0, 255, 0.3);
+}
+
+/* login modal — separators: a light-safe visible line instead of white-on-cream */
+body[data-theme='feldera'] .login-separator-v {
+  background: linear-gradient(to bottom, transparent, rgba(30,34,48,0.22), transparent) !important;
+}
+body[data-theme='feldera'] .login-separator-h {
+  background: linear-gradient(to right, transparent, rgba(30,34,48,0.22), transparent) !important;
+}
+
+/* login modal — submit button sits on a fixed blue/purple gradient in both themes,
+   so its label must stay white even though .text-white is remapped to dark globally */
+body[data-theme='feldera'] .login-submit-btn { color: #ffffff !important; }
+
+/* ROI selector modal — confirm button sits on a fixed red gradient in both
+   themes, so its label must stay white even though .text-white is remapped
+   to dark globally in light mode. */
+body[data-theme='feldera'] .roi-confirm-btn { color: #ffffff !important; }
+
+/* Upload feeds modal — "Run Detection" button, same fixed red gradient
+   as the ROI confirm button, same fix. */
+body[data-theme='feldera'] .run-detection-btn { color: #ffffff !important; }
+
+/* leaflet chrome */
+body[data-theme='feldera'] .leaflet-container { background: #E4E0D3 !important; }
+body[data-theme='feldera'] .leaflet-popup-content-wrapper {
+  background: #FBFAF5 !important; color: #2A2E38 !important;
+  border: 1px solid rgba(36,80,232,0.3) !important;
+}
+body[data-theme='feldera'] .leaflet-popup-tip { background: #FBFAF5 !important; }
+body[data-theme='feldera'] .leaflet-control-zoom a {
+  background: #FBFAF5 !important; color: #2450E8 !important; border-color: var(--line) !important;
+}
+body[data-theme='feldera'] .leaflet-control-attribution { background: rgba(237,234,225,0.8) !important; color: #948F7C !important; }
+
+
+/* inputs on light */
+body[data-theme='feldera'] input, body[data-theme='feldera'] select {
+  color: #2A2E38 !important;
+}
+/* Moving gradient animation — used on landing page's solid-gradient
+   brand elements (logo mark, Login, Get Started). Two color blobs orbit
+   in opposite corners within the button's own bounds (background never
+   overflows the element box), giving a slow, contained swirl rather
+   than a left-right slide. */
+@keyframes waterFlow {
+  0%    { background-position: 85% 50%, 15% 50%; }
+  12.5% { background-position: 75% 75%, 25% 25%; }
+  25%   { background-position: 50% 85%, 50% 15%; }
+  37.5% { background-position: 25% 75%, 75% 25%; }
+  50%   { background-position: 15% 50%, 85% 50%; }
+  62.5% { background-position: 25% 25%, 75% 75%; }
+  75%   { background-position: 50% 15%, 50% 85%; }
+  87.5% { background-position: 75% 25%, 25% 75%; }
+  100%  { background-position: 85% 50%, 15% 50%; }
+}
+.gradient-anim {
+  background-image:
+    radial-gradient(circle, #1a56ff, transparent 45%),
+    radial-gradient(circle, #9b30ff, transparent 45%),
+    linear-gradient(135deg, #0050ff, #8000ff) !important;
+  background-size: 220% 220%, 220% 220%, 100% 100% !important;
+  background-repeat: no-repeat !important;
+  animation: waterFlow 10s linear infinite;
+}
+
+/* ── Group Members — simple full-photo card ───────────────────────────
+   Photo fills the whole card; a frosted white blur sits over the bottom
+   third holding the name, role, bio and stats. */
+.member-track-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (min-width: 700px) {
+  .member-track-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+.member-simple-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 370px;
+  border-radius: 20px;
+  overflow: hidden;
+  padding-top: 20px;
+  /* No background of its own — the photo fills the top, and the overlay
+     below paints the glass tint just once. Painting the same tint here
+     too would stack with the overlay's own layer and read lighter/more
+     opaque than the single-layer glass tint used by the feature cards. */
+  border: 1px solid var(--landing-glass-border, rgba(255,255,255,0.12));
+  box-shadow: var(--landing-glass-shadow, inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.15), 0 8px 24px rgba(0,0,0,0.35));
+}
+
+/* Photo keeps its own natural crop — a fixed-height section, not
+   stretched to fit some taller overall card shape. */
+.member-simple-photo-wrap {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 14px 14px 0;
+  box-sizing: border-box;
+}
+
+.member-simple-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  user-select: none;
+  border-radius: 12px;
+}
+
+.member-simple-blend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.06) 15%,
+    rgba(0, 0, 0, 0.18) 30%,
+    rgba(0, 0, 0, 0.38) 45%,
+    rgba(0, 0, 0, 0.62) 60%,
+    rgba(0, 0, 0, 0.85) 75%,
+    black 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.06) 15%,
+    rgba(0, 0, 0, 0.18) 30%,
+    rgba(0, 0, 0, 0.38) 45%,
+    rgba(0, 0, 0, 0.62) 60%,
+    rgba(0, 0, 0, 0.85) 75%,
+    black 100%
+  );
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--member-blend-bg, #0a0a20) 55%,
+    var(--member-blend-bg, #0a0a20) 100%
+  );
+  pointer-events: none;
+}
+
+/* Frosted panel below the photo — same glass tokens as the rest of the
+   page's cards, so it reads cream in the light theme and dark glass in
+   the dark theme instead of a plain solid white box. The taller
+   rectangle comes from this section's own padding/content height, not
+   from stretching the image. */
+.member-simple-overlay {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 14px;
+  background: none;
+  margin-top: -46px;
+  z-index: 2;
+}
+
+.member-simple-stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* ============================================================
+   Project Details Modal ("View Details" popup on Landing page)
+   Dark theme: soft dark haze + light blur, kept airy/transparent
+   so the hero animation stays faintly visible behind it.
+   Light (feldera) theme: swaps to a genuine WHITE frosted-glass
+   blur instead of a dark wash, matching the page's own light
+   glass panels rather than looking like a dark overlay pasted
+   onto a light page.
+   ============================================================ */
+.pdm-backdrop {
+  background: rgba(4, 6, 16, 0.20);
+  backdrop-filter: blur(4px) saturate(115%);
+  -webkit-backdrop-filter: blur(4px) saturate(115%);
+}
+.pdm-panel {
+  background: rgba(10, 12, 24, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(160px) saturate(220%);
+  -webkit-backdrop-filter: blur(160px) saturate(220%);
+}
+.pdm-header {
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.pdm-footer {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.pdm-close-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.55);
+}
+.pdm-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+body[data-theme='feldera'] .pdm-backdrop {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px) saturate(130%);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
+}
+body[data-theme='feldera'] .pdm-panel {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(30, 34, 48, 0.14);
+  box-shadow: 0 24px 70px rgba(30, 34, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(160px) saturate(200%);
+  -webkit-backdrop-filter: blur(160px) saturate(200%);
+}
+body[data-theme='feldera'] .pdm-header {
+  background: transparent;
+  border-bottom: 1px solid rgba(30, 34, 48, 0.06);
+}
+body[data-theme='feldera'] .pdm-footer {
+  background: transparent;
+  border-top: 1px solid rgba(30, 34, 48, 0.06);
+}
+body[data-theme='feldera'] .pdm-close-btn {
+  background: rgba(30, 34, 48, 0.06);
+  border: 1px solid rgba(30, 34, 48, 0.10);
+  color: #2A2E38;
+}
+body[data-theme='feldera'] .pdm-close-btn:hover {
+  background: rgba(30, 34, 48, 0.12);
+}
+
+/* Modal body copy — accent colors that were tuned for the dark theme
+   only. Scoped to .pdm-panel so nothing outside the modal is affected. */
+body[data-theme='feldera'] .pdm-panel .text-blue-300 {
+  color: #1d40ba !important;
+}
+body[data-theme='feldera'] .pdm-panel .text-green-300 {
+  color: #0c6e3b !important;
+}
+body[data-theme='feldera'] .pdm-panel .border-green-400\/30 {
+  border-color: rgba(12, 110, 59, 0.35) !important;
+}
+body[data-theme='feldera'] .pdm-panel .bg-green-400\/10 {
+  background: rgba(12, 110, 59, 0.08) !important;
+}
+body[data-theme='feldera'] .pdm-panel .border-blue-400\/30 {
+  border-color: rgba(29, 64, 186, 0.35) !important;
+}
+body[data-theme='feldera'] .pdm-panel .bg-blue-400\/5 {
+  background: rgba(29, 64, 186, 0.06) !important;
+}
+
+/* ROI / "Camera Frame" illustration box — dark theme keeps the original
+   neon-cyan on near-black; light theme swaps to a darker, higher-contrast
+   navy so the outer dashed frame and inner ROI box stay clearly visible
+   against the light glass panel instead of washing out. */
+body[data-theme='feldera'] {
+  --pdm-frame-border: rgba(30, 34, 48, 0.4);
+  --pdm-roi-bg: rgba(29, 64, 186, 0.1);
+  --pdm-roi-border: rgba(29, 64, 186, 0.55);
+}
+
+/* Light (Feldera) mode — Tailwind's bright accent text/bg utilities are tuned
+   for a near-black page and wash out on cream, so darken them to the same
+   tones the --t-* accent variables use in light mode. */
+body[data-theme='feldera'] .text-blue-300,
+body[data-theme='feldera'] .text-blue-400,
+body[data-theme='feldera'] .text-blue-500 { color: #1d40ba; }
+body[data-theme='feldera'] .hover\:text-blue-300:hover,
+body[data-theme='feldera'] .hover\:text-blue-400:hover { color: #142f8c; }
+body[data-theme='feldera'] .text-cyan-300,
+body[data-theme='feldera'] .text-cyan-400,
+body[data-theme='feldera'] .text-cyan-600 { color: #0b6680; }
+body[data-theme='feldera'] .hover\:text-cyan-300:hover { color: #084c5f; }
+body[data-theme='feldera'] .text-green-300,
+body[data-theme='feldera'] .text-green-400,
+body[data-theme='feldera'] .text-green-500 { color: #0c6e3b; }
+body[data-theme='feldera'] .text-yellow-400,
+body[data-theme='feldera'] .text-yellow-500,
+body[data-theme='feldera'] .text-yellow-600 { color: #865d00; }
+body[data-theme='feldera'] .text-orange-400 { color: #a1500e; }
+body[data-theme='feldera'] .text-red-400 { color: #ad2a19; }
+body[data-theme='feldera'] .bg-blue-400 { background-color: #1d40ba; }
+body[data-theme='feldera'] .bg-cyan-400 { background-color: #0b6680; }
+body[data-theme='feldera'] .bg-green-400 { background-color: #0c6e3b; }
+body[data-theme='feldera'] .bg-yellow-400 { background-color: #865d00; }
+body[data-theme='feldera'] .bg-orange-400 { background-color: #a1500e; }
+body[data-theme='feldera'] .bg-purple-400 { background-color: #572eba; }
+body[data-theme='feldera'] .bg-red-400,
+body[data-theme='feldera'] .bg-red-500 { background-color: #ad2a19; }
+
+/* Camera tile labels (Helmet "Camera N" + LIVE, Live Monitor LIVE/ENDED):
+   no pill — plain white text with a soft dark shadow, like an on-screen
+   display burned into the camera footage itself. Same in both themes,
+   since it sits on the video, not on the page. */
+.cam-osd {
+  color: #ffffff !important;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.45);
+}
+.cam-osd > span[class*="rounded-full"] { box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); }

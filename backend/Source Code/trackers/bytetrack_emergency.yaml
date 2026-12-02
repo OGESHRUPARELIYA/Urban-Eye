@@ -1,0 +1,33 @@
+# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+#
+# ByteTrack config tuned for the emergency/helmet model (best.pt).
+# Helmets/riders are small, move fast relative to the camera, and get
+# briefly occluded by other traffic — this config is more forgiving on
+# those points than the stock bytetrack.yaml used for the vehicle model.
+
+tracker_type: bytetrack
+
+# Slightly lower than stock (0.25) so a helmet detected right at its own
+# per-class confidence floor (0.40, see EMERGENCY_CONFIDENCE_THRESHOLDS)
+# still gets picked up as a first-stage match instead of falling through
+# to the (stricter) second stage.
+track_high_thresh: 0.20
+
+# Second-stage / recovery threshold — kept low so a track that dips in
+# confidence for a frame or two (motion blur, partial occlusion) isn't
+# dropped and forced to re-spawn as a brand-new (unvoted) track.
+track_low_thresh: 0.08
+
+# New tracks can start as soon as a detection clears this bar. Kept below
+# every EMERGENCY_CONFIDENCE_THRESHOLDS value so the tracker never becomes
+# the bottleneck — the per-class thresholds in code are what decide if a
+# box is actually drawn/counted, not this file.
+new_track_thresh: 0.20
+
+# Riders/pedestrians are frequently occluded by vehicles for longer than
+# 30 frames (stock default) in dense traffic; keep lost tracks alive
+# longer so they resume the same ID/vote-history instead of restarting.
+track_buffer: 60
+
+match_thresh: 0.8
+fuse_score: True

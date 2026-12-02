@@ -1,0 +1,34 @@
+# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+#
+# ByteTrack config tuned for the vehicle model (yolov8s.pt).
+# Cars/trucks/buses frequently occlude each other for a handful of frames
+# in dense traffic - previously this model used the stock bytetrack.yaml
+# (track_buffer: 30), which drops a lost track and re-spawns it as a brand
+# new, uncounted-again ID once occlusion outlasts 30 frames. Everything
+# below matches the Ultralytics stock defaults except track_buffer, so this
+# is a targeted fix, not a general retune.
+
+tracker_type: bytetrack
+
+# Stock default - first-stage match threshold. Left unchanged: vehicles are
+# large and high-confidence compared to the emergency model's small/fast
+# helmets, so there's no need to loosen this the way bytetrack_emergency.yaml
+# does.
+track_high_thresh: 0.25
+
+# Stock default - second-stage / recovery threshold for low-confidence
+# detections.
+track_low_thresh: 0.1
+
+# Stock default - minimum confidence to start a brand-new track.
+new_track_thresh: 0.25
+
+# Raised from the stock 30 -> 60 frames. Keeps a track's ID (and its
+# accumulated majority-vote label history, see track_class_history in
+# vehicle_detection.py) alive through longer occlusions - e.g. a car
+# briefly hidden behind a passing bus/truck - so it resumes the same ID
+# on reappearance instead of being counted as a second, new vehicle.
+track_buffer: 60
+
+match_thresh: 0.8
+fuse_score: True

@@ -1,0 +1,48 @@
+# ── Frontend (Node / Vite) ───────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Backend (Python) ─────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ── Runtime data — created automatically by the backend, not checked in ──
+# Uploaded videos for Live Mode "Run Detection" sessions
+# (backend/Source Code/backend/sessions.py -> UPLOAD_ROOT)
+backend/Source Code/uploads_live/
+backend/uploads_live/
+
+# ── Large binary assets ────────────────────────────────────────────────────
+# Model weights (backend/Source Code/config.py -> MODEL_PATH) are kept —
+# not ignored — so the app runs out of the box for anyone who gets this copy.
+# Sample/test traffic footage is still excluded (personal test clips, not
+# needed for the app to run).
+backend/Source Code/videos/*
+!backend/Source Code/videos/.gitkeep
+
+# ── Environment secrets ───────────────────────────────────────────────────
+.env
+.env.local
+frontend/.env
+frontend/.env.local
+# (.env.example files ARE meant to be committed — not excluded above)
+
+# ── OS / editor cruft ─────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+
+# Tracker YAMLs auto-scaled for frame skipping (see DETECT_EVERY_N_FRAMES)
+backend/Source Code/trackers/_generated/
+
+backend/Source Code/uploads_live*/
